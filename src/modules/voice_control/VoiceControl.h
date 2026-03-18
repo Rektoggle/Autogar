@@ -1,9 +1,13 @@
-#ifndef VOICE_CONTROL_H
-#define VOICE_CONTROL_H
+#ifndef VOICECONTROL_H
+#define VOICECONTROL_H
 
-#include "../command_manager/command_manager.h"
+#include <Arduino.h>
 
-void voice_init();
-Command voice_update();
+class VoiceControl
+{
+public:
+    void begin();     // inicializa el módulo de voz
+    int getCommand(); // devuelve ID del comando reconocido
+};
 
 #endif

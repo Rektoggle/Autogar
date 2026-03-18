@@ -1,40 +1,23 @@
-#include <Arduino.h>
 #include "VoiceControl.h"
+#include <Arduino.h>
 
-#define VOICE_SERIAL Serial2
+// Cambia Serial1 por el puerto que tengas conectado a tu módulo de voz
+#define VOICE_SERIAL Serial1
 
-void voice_init()
+void VoiceControl::begin()
 {
-    VOICE_SERIAL.begin(9600);
+    VOICE_SERIAL.begin(9600); // Velocidad del módulo de voz
+    Serial.println("VoiceControl inicializado");
 }
 
-Command voice_update()
+int VoiceControl::getCommand()
 {
     if (VOICE_SERIAL.available())
     {
-        int cmd = VOICE_SERIAL.read();
-
-        switch (cmd)
-        {
-        case 0:
-            return CMD_ALARMA_ON;
-
-        case 1:
-            return CMD_ALARMA_OFF;
-
-        case 2:
-            return CMD_PERSIANA_UP;
-
-        case 3:
-            return CMD_PERSIANA_DOWN;
-
-        case 4:
-            return CMD_PUERTA_ABRIR;
-
-        default:
-            return CMD_NONE;
-        }
+        int cmd = VOICE_SERIAL.read(); // Recibe ID del comando
+        Serial.print("Comando recibido: ");
+        Serial.println(cmd);
+        return cmd;
     }
-
-    return CMD_NONE;
+    return -1; // Ningún comando recibido
 }

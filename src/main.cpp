@@ -1,79 +1,68 @@
 #include <Arduino.h>
+#include "modules/voice_control/VoiceControl.h"
 
-// UART hacia Arduinos
-#define RXD1 16
-#define TXD1 17
+// Pines serial para cada Arduino
+#define SERIAL_PERSIANA_TX 16
+#define SERIAL_PUERTA_TX 17
+#define SERIAL_ALARMA_TX 18
 
-// --------------------------------
-// Inicialización
-// --------------------------------
+HardwareSerial PersianaSerial(1);
+HardwareSerial PuertaSerial(2);
+HardwareSerial AlarmaSerial(2); // Puedes usar la misma Serial del ejemplo o cambiar a otro puerto
+
+VoiceControl voice;
+
 void setup()
 {
-  Serial.begin(115200);                        // Monitor PC
-  Serial1.begin(9600, SERIAL_8N1, RXD1, TXD1); // Comunicación con Arduino
+  Serial.begin(115200);
+  Serial.println("Cerebro central iniciado");
 
-  Serial.println("Sistema de control por voz iniciado");
+  // Inicializar puerto de voz
+  voice.begin();
+
+  // Inicializar Serial para cada Arduino
+  PersianaSerial.begin(9600, SERIAL_8N1, -1, SERIAL_PERSIANA_TX);
+  PuertaSerial.begin(9600, SERIAL_8N1, -1, SERIAL_PUERTA_TX);
+  AlarmaSerial.begin(9600, SERIAL_8N1, -1, SERIAL_ALARMA_TX);
 }
 
-// --------------------------------
-// Enviar comando a Arduino
-// --------------------------------
-void enviarComando(String cmd)
-{
-  Serial1.println(cmd); // Enviar comando
-  Serial.print("Enviado: ");
-  Serial.println(cmd);
-}
-
-// --------------------------------
-// Loop principal
-// --------------------------------
 void loop()
 {
-  // ----------------------------
-  // SIMULACIÓN DE VOZ (por ahora)
-  // escribes en monitor serie
-  // ----------------------------
-  if (Serial.available())
+  // Leer comando de voz
+  int cmd = voice.getCommand();
+  if (cmd == -1)
+    return;
+
+  switch (cmd)
   {
-    String comando = Serial.readStringUntil('\n');
-    comando.trim();
+  case 0: // Encender alarma
+    Serial.println("Comando: ENCENDER ALARMA");
+    AlarmaSerial.println("ALARMA_ON");
+    break;
 
-    // ------------------------
-    // PUERTA
-    // ------------------------
-    if (comando == "puerta")
-    {
-      enviarComando("PUERTA_OPEN");
-    }
+  case 1: // Apagar alarma
+    Serial.println("Comando: APAGAR ALARMA");
+    AlarmaSerial.println("ALARMA_OFF");
+    break;
 
-    // ------------------------
-    // PERSIANA
-    // ------------------------
-    else if (comando == "subir persiana")
-    {
-      enviarComando("PERSIANA_UP");
-    }
-    else if (comando == "bajar persiana")
-    {
-      enviarComando("PERSIANA_DOWN");
-    }
+  case 2: // Abrir puerta
+    Serial.println("Comando: ABRIR PUERTA");
+    PuertaSerial.println("PUERTA_OPEN");
+    break;
 
-    // ------------------------
-    // ALARMA
-    // ------------------------
-    else if (comando == "activar alarma")
-    {
-      enviarComando("ALARMA_ON");
-    }
-    else if (comando == "desactivar alarma")
-    {
-      enviarComando("ALARMA_OFF");
-    }
+  case 3: // Subir persiana
+    Serial.println("Comando: SUBIR PERSIANA");
+    PersianaSerial.println("PERSIANA_UP");
+    break;
 
-    else
-    {
-      Serial.println("Comando no reconocido");
-    }
+  case 4: // Bajar persiana
+    Serial.println("Comando: BAJAR PERSIANA");
+    PersianaSerial.println("PERSIANA_DOWN");
+    break;
+
+  default:
+    Serial.println("Comando desconocido");
   }
+
+  delay(200); // Pequeña pausa para estabilidad
 }
